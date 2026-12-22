@@ -1,0 +1,14 @@
+# __REPO_NAME__
+
+<!-- Written by apify-commons/agentic-engineering-setup.sh. Replace the TODO
+     sections with what an agent needs to know to work in this repo. -->
+
+TODO: what this repo is and who uses it, in a paragraph.
+
+## Commands
+
+TODO: how to install dependencies, run the app, and run the tests.
+
+## Conventions
+
+TODO: code style, branches and pull requests, anything an agent tends to get wrong here.
