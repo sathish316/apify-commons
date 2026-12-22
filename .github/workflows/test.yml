@@ -1,0 +1,16 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  agentic-engineering:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: shellcheck
+        run: shellcheck agentic-engineering-setup.sh agentic-engineering/install-skills.sh tests/*.sh
+      - name: tests
+        run: tests/test-agentic-engineering.sh

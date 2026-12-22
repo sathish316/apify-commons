@@ -1,0 +1,29 @@
+# {{REPO_NAME}}
+
+Instructions for coding agents working in this repository. `CLAUDE.md` is a
+symlink to this file, so edit `AGENTS.md`.
+
+## Project
+
+<!-- What this repo is, how it is laid out, and anything an agent must know first. -->
+
+## Working here
+
+<!-- How to install, run, test and lint. Conventions an agent should follow. -->
+
+<!-- agentic-engineering:skills -->
+## Agent skills
+
+Skills live in `.agents/skills` (`.claude/skills` is a symlink to it). They are
+listed in `.agents/skills.yml` and come from skills repos kept as git submodules
+in `.agents/skills-repos`, each pinned to a commit.
+
+- After cloning, run `.agents/install-skills.sh`.
+- To add or drop a skill, edit `.agents/skills.yml` and run `.agents/install-skills.sh`.
+- To move the skills repos to their latest commits, run `.agents/install-skills.sh --update`.
+- `.agents/install-skills.sh --check` shows drift and skills that are available but not selected.
+- Put a skill specific to this repo straight in `.agents/skills/<name>/SKILL.md`;
+  the install script leaves skills it did not install alone.
+
+Set up with `agentic-engineering-setup.sh` from
+[sathish316/apify-commons](https://github.com/sathish316/apify-commons).
