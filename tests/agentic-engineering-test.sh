@@ -52,7 +52,6 @@ write_yml() { # file, pstack include, with pony (yes/no)
     echo "    url: 'file://$work/pdlc'"
     echo "    ref: $(head_of "$work/pdlc")"
     echo "    path: skills"
-    echo "    mode: copy"
     echo "    include:"
     echo "      - pdlc-*"
     if [ "$3" = yes ]; then
@@ -83,9 +82,7 @@ check "alpha is linked" test -f .agents/skills/alpha/SKILL.md
 check "beta is linked" test -f .agents/skills/beta/SKILL.md
 refute "excluded gamma is not linked" test -e .agents/skills/gamma
 refute "folder without SKILL.md is not linked" test -e .agents/skills/not-a-skill
-check "pdlc-one is copied" test -f .agents/skills/pdlc-one/SKILL.md
-refute "copied skill is not a link" test -L .agents/skills/pdlc-one
-check "copied skill is marked" test -f .agents/skills/pdlc-one/.installed-from
+check "pdlc-one is linked" test -f .agents/skills/pdlc-one/SKILL.md
 refute "non-pdlc skill is not linked" test -e .agents/skills/other
 check "pony-review is linked" test -f .agents/skills/pony-review/SKILL.md
 refute "pony-other is not linked" test -e .agents/skills/pony-other
@@ -107,18 +104,6 @@ echo "# second run is idempotent"
 check "one skills section after rerun" test "$(grep -c '## Agent skills' AGENTS.md)" = 1
 check "second run changes nothing" test -z "$(git status --porcelain)"
 
-echo "# copied skills keep their config"
-echo "setting: kept" >.agents/skills/pdlc-one/config.yaml
-git add -A && git commit -qm "pdlc config"
-mkdir -p "$work/pdlc/skills/pdlc-one/references" && echo new >"$work/pdlc/skills/pdlc-one/references/new.md"
-git -C "$work/pdlc" add -A && git -C "$work/pdlc" commit -qm "pdlc update"
-sed "s/$(git -C "$work/pdlc" rev-parse HEAD~1)/$(head_of "$work/pdlc")/" .agents/skills.yml >"$work/bumped.yml"
-cp "$work/bumped.yml" .agents/skills.yml
-.agents/install-skills.sh >/dev/null
-check "copy refreshed at new pin" test -f .agents/skills/pdlc-one/references/new.md
-check "copy kept its config.yaml" grep -q kept .agents/skills/pdlc-one/config.yaml
-git commit -qm "pdlc bump"
-
 echo "# fresh clone"
 git clone -q "$target" "$work/clone"
 (cd "$work/clone" && .agents/install-skills.sh >/dev/null)
@@ -134,7 +119,6 @@ refute "pony-review removed" test -e .agents/skills/pony-review
 refute "pony submodule removed" test -e .agents/skills-repos/pony
 refute "pony gone from .gitmodules" grep -q pony .gitmodules
 check "local skill kept" test -f .agents/skills/local-skill/SKILL.md
-check "copied pdlc skill kept" test -f .agents/skills/pdlc-two/SKILL.md
 git commit -qm "fewer skills"
 
 echo "# moving a pin"
@@ -147,15 +131,8 @@ check "new skill from the new pin" test -f .agents/skills/delta/SKILL.md
 check "new pin staged" test -n "$(git diff --cached -- .agents/skills-repos/pstack)"
 git commit -qm "new pin"
 
-echo "# dropping a copied skill"
-sed "s/      - pdlc-\\*/      - pdlc-one/" .agents/skills.yml >"$work/one.yml" && cp "$work/one.yml" .agents/skills.yml
-.agents/install-skills.sh >/dev/null
-refute "dropped copy removed" test -e .agents/skills/pdlc-two
-check "kept copy stays" test -f .agents/skills/pdlc-one/config.yaml
-git commit -qm "one pdlc"
-
 echo "# errors"
-write_yml "$work/good.yml" "*" no
+cp .agents/skills.yml "$work/good.yml"
 sed 's/^\(    ref: \)\([0-9a-f]\{7\}\).*/\1\2/' "$work/good.yml" >.agents/skills.yml
 refute "short ref rejected" .agents/install-skills.sh
 sed 's/pdlc-\*/pdlc-missing/' "$work/good.yml" >.agents/skills.yml

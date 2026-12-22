@@ -12,14 +12,14 @@ every APIfy repo:
 | `.agents/skills.yml` | The skills to install. Starts as the opinionated default in [`agentic-engineering/skills.yml`](agentic-engineering/skills.yml); edit it per repo. |
 | `.agents/skills-repos/<source>` | Each skills repo as a shallow git submodule, pinned to the commit in `skills.yml`. |
 | `.agents/install-skills.sh` | Adds or updates the submodules, links the selected skills into `.agents/skills`, and removes skills and submodules that `skills.yml` no longer lists. |
-| `.agents/skills/` | One folder per skill: links into `.agents/skills-repos` (or copies, for a source with `mode: copy`), plus any skill written for the repo itself. |
+| `.agents/skills/` | One folder per skill: links into `.agents/skills-repos`, plus any skill written for the repo itself. |
 | `.claude/skills` | Symlink to `../.agents/skills`. |
 | `AGENTS.md` | Instructions for agents, with an "Agent skills" section the script keeps up to date. `CLAUDE.md` is a symlink to it. |
 
 The default `skills.yml` installs:
 
 - every skill in [michael-denyer/pstack-claude](https://github.com/michael-denyer/pstack-claude) (69 at v1.0.1; start with `poteto-mode`),
-- the `pdlc-*` skills in [sathish316/skills](https://github.com/sathish316/skills) (6), copied rather than linked because they keep per-repo settings in `.agents/skills/<skill>/config.yaml` (kept across reinstalls),
+- the `pdlc-*` skills in [sathish316/skills](https://github.com/sathish316/skills) (6),
 - `ponytail-review` from [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail).
 
 ### Set up a repo
