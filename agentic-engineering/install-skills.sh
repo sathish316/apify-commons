@@ -180,5 +180,6 @@ for sub in $(git config -f .gitmodules --name-only --get-regexp "^submodule\.$re
   rm -rf "$(git rev-parse --git-dir)/modules/$sub"
 done
 
+git add "$config"
 git add -A -- "$skills_dir"
 say "$linked skills linked in $skills_dir, $removed removed"

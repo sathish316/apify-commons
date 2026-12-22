@@ -25,7 +25,9 @@ sources:
     include:
       - "*"
 
-  # Sathish's product development lifecycle skills.
+  # Sathish's product development lifecycle skills. They save per-repo
+  # settings in .agents/skills/<skill>/config.yaml, which through the symlink
+  # lands inside this submodule and is not committed in the host repo.
   - name: sathish316-skills
     url: https://github.com/sathish316/skills.git
     ref: e514fccb02297499386f9e50242caefa5eb8e86b # 2026-12-21
