@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Sets up agentic engineering in a git repo:
-#   - .agents/skills.yml           the skills to install (opinionated default from
-#                                  agentic-engineering/skills.yml, kept if present)
+#   - .agents/skills.yaml           the skills to install (opinionated default from
+#                                  agentic-engineering/skills.yaml, kept if present)
 #   - .agents/install-skills.sh    installs them: skills repos as pinned git
 #                                  submodules in .agents/skills-repos, skills
 #                                  linked into .agents/skills
@@ -12,7 +12,7 @@
 # install-skills.sh and the AGENTS.md section and reinstalls the skills.
 #
 # Usage: agentic-engineering-setup.sh [--skills FILE] [REPO_DIR]
-#   --skills FILE  use FILE as .agents/skills.yml, replacing the repo's copy
+#   --skills FILE  use FILE as .agents/skills.yaml, replacing the repo's copy
 #   REPO_DIR       repo to set up (default: the current directory)
 
 set -euo pipefail
@@ -61,18 +61,22 @@ fi
 
 # 1. Skills list and installer.
 mkdir -p .agents
+if [ -f .agents/skills.yml ] && [ ! -e .agents/skills.yaml ]; then
+  git mv .agents/skills.yml .agents/skills.yaml 2>/dev/null || mv .agents/skills.yml .agents/skills.yaml
+  say "renamed .agents/skills.yml to .agents/skills.yaml"
+fi
 if [ -n "$skills_file" ]; then
-  cp "$skills_file" .agents/skills.yml
-  say "copied $skills_file to .agents/skills.yml"
-elif [ ! -f .agents/skills.yml ]; then
-  cp "$kit/skills.yml" .agents/skills.yml
-  say "added the default .agents/skills.yml"
+  cp "$skills_file" .agents/skills.yaml
+  say "copied $skills_file to .agents/skills.yaml"
+elif [ ! -f .agents/skills.yaml ]; then
+  cp "$kit/skills.yaml" .agents/skills.yaml
+  say "added the default .agents/skills.yaml"
 else
-  say "keeping the existing .agents/skills.yml"
+  say "keeping the existing .agents/skills.yaml"
 fi
 cp "$kit/install-skills.sh" .agents/install-skills.sh
 chmod +x .agents/install-skills.sh
-git add .agents/skills.yml .agents/install-skills.sh
+git add .agents/skills.yaml .agents/install-skills.sh
 
 # 2. Move skills that were only in .claude/skills, then point .claude/skills at .agents/skills.
 mkdir -p .agents/skills .claude
