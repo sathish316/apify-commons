@@ -1,0 +1,15 @@
+name: test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  agentic-engineering:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Lint shell scripts
+        run: shellcheck agentic-engineering-setup.sh agentic-engineering/install-skills.sh tests/*.sh
+      - name: Test
+        run: tests/agentic-engineering-test.sh
