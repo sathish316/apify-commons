@@ -34,6 +34,12 @@ head_of() { git -C "$1" rev-parse HEAD; }
 make_source "$work/pstack" skills/alpha skills/beta skills/gamma
 make_source "$work/pdlc" skills/pdlc-one skills/pdlc-two skills/other
 make_source "$work/pony" deep/skills/pony-review deep/skills/pony-other
+# A source with its own submodule that a clone can't reach, like
+# sathish316/skills' resources/ submodules.
+git -C "$work/pdlc" config -f .gitmodules submodule.resources/private.path resources/private
+git -C "$work/pdlc" config -f .gitmodules submodule.resources/private.url "file://$work/does-not-exist"
+git -C "$work/pdlc" update-index --add --cacheinfo "160000,$(git -C "$work/pdlc" rev-parse HEAD),resources/private"
+git -C "$work/pdlc" add .gitmodules && git -C "$work/pdlc" commit -qm "unreachable submodule"
 
 write_yml() { # file, pstack include, with pony (yes/no)
   {
@@ -110,6 +116,13 @@ printf 'config:\n  pdlc-one:\n    isolation: worktree\n    branch:\n      prefix
 check "installer accepts a config: section" grep -q 'isolation: worktree' .agents/skills.yaml
 check "skills unchanged with a config: section" test -f .agents/skills/pony-review/SKILL.md
 git commit -qm "pdlc config"
+
+echo "# recursive clone"
+check "git clone --recurse-submodules works" git clone -q --recurse-submodules "$target" "$work/recursive"
+check "skills submodules marked update = none" test "$(git config -f .gitmodules submodule..agents/skills-repos/pdlc.update)" = none
+(cd "$work/recursive" && .agents/install-skills.sh >/dev/null)
+check "recursive clone gets skills after install" test -f "$work/recursive/.claude/skills/pdlc-one/SKILL.md"
+check "recursive clone stays clean" test -z "$(git -C "$work/recursive" status --porcelain)"
 
 echo "# fresh clone"
 git clone -q "$target" "$work/clone"

@@ -47,6 +47,10 @@ describe the repo; fill them in before committing.
 .agents/install-skills.sh
 ```
 
+The skills submodules are marked `update = none`, so `git clone --recurse-submodules`
+and other recursive updates skip them (sathish316/skills has submodules of its own
+that a clone can't always reach); the installer checks them out itself.
+
 To update a skills repo, change its `ref` in `.agents/skills.yaml` to a newer
 commit and run the installer. It needs only git, bash and awk.
 
